@@ -1,0 +1,8 @@
+{% import "ui.html" as ui %}
+<section class="window" {{ ui::panel(section.as_str()) }}>
+  <form class="writing" hx-post="{{ game.section_path(*section) }}">
+    {{ ui::edit_strip(section.icon(), section.title(), game.section_path(*section)) }}
+    <textarea class="field" name="text" aria-label="{{ section.title() }}">
+{{ game.text(*section) }}</textarea>
+  </form>
+</section>

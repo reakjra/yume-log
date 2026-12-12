@@ -1,0 +1,35 @@
+{% import "ui.html" as ui %}
+<dialog class="window" aria-labelledby="dialog-title">
+  <div class="strip">
+    {{ ui::icon("note-pencil") }}
+    <h2 id="dialog-title">{% if let Some(game) = game %}{{ game.name }}{% else %}New game{% endif %}</h2>
+    <button class="btn" type="button" data-close aria-label="Close">{{ ui::icon("x-circle") }}</button>
+  </div>
+  <form class="details" method="post" action="{% if let Some(game) = game %}{{ game.path() }}{% else %}/games{% endif %}">
+    <label>Game <input class="field" name="name" required pattern=".*\S.*" autocomplete="off" value="{% if let Some(game) = game %}{{ game.name }}{% endif %}"></label>
+    <label>Where it goes
+      <select class="field" name="status">
+        {% for option in Status::ALL %}
+        <option value="{{ option.as_str() }}"{% if option.as_str() == status.as_str() %} selected{% endif %}>{{ option.label() }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <div class="reviewed-only">{{ ui::score_picker(self.score()) }}</div>
+    <div class="pair played-only">
+      {{ ui::date_field("Started", "started_on", self.started_on()) }}
+      <div class="reviewed-only">{{ ui::date_field("Finished", "finished_on", self.finished_on()) }}</div>
+    </div>
+    <div class="reviewed-only">
+      <label>Hours <input class="field" name="hours" type="number" min="0" inputmode="numeric" value="{% if let Some(game) = game %}{% if let Some(hours) = game.hours %}{{ hours }}{% endif %}{% endif %}"></label>
+    </div>
+    <label>One line for the card <textarea class="field" name="summary" rows="2">
+{% if let Some(game) = game %}{{ game.summary }}{% endif %}</textarea></label>
+    <div class="actions">
+      {% if let Some(game) = game %}
+      <button class="btn wide" type="button" hx-delete="{{ game.path() }}" hx-confirm="Delete {{ game.name }} with its review and screenshots?" hx-push-url="true">{{ ui::icon("trash") }}Delete</button>
+      {% endif %}
+      <span class="spacer"></span>
+      <button class="btn wide on">{{ ui::icon("check-circle") }}Save</button>
+    </div>
+  </form>
+</dialog>

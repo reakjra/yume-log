@@ -1,0 +1,9 @@
+{% import "ui.html" as ui %}
+<section class="window setup" {{ ui::panel("performance") }}>
+  <form class="writing compact" hx-post="{{ game.action_path("performance") }}">
+    {{ ui::edit_strip("gauge", "Performance", game.action_path("performance")) }}
+    {{ ui::score_picker(game.performance) }}
+    <textarea class="field" name="note" aria-label="How it ran" placeholder="how did this game run? good? bad? sucks? nice? 1 fps? 2? is it ue5?">
+{{ game.performance_note }}</textarea>
+  </form>
+</section>

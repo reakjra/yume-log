@@ -1,0 +1,24 @@
+{% import "ui.html" as ui %}
+<section class="window setup" {{ ui::panel("system") }}>
+  <form class="writing compact" hx-post="{{ game.action_path("system") }}">
+    {{ ui::edit_strip("desktop-tower", "System", game.action_path("system")) }}
+    {% if !profiles.is_empty() %}
+    <select class="field" name="profile" aria-label="Profile" hx-get="{{ game.action_path("system/edit") }}" hx-trigger="change">
+      <option value="">Pick a profile</option>
+      {% for profile in profiles %}
+      <option value="{{ profile.id }}"{% if self.is_picked(profile) %} selected{% endif %}>{{ profile.system.name }}</option>
+      {% endfor %}
+    </select>
+    {% endif %}
+    <input class="field" name="name" aria-label="System name" placeholder="Main pc" autocomplete="off" value="{{ system.name }}">
+    <textarea class="field" name="specs" aria-label="Specs" placeholder="Paste the output of sysinfo.sh or write lines like CPU: Ryzen 7">
+{{ system.specs }}</textarea>
+    <div class="actions">
+      <button class="btn wide" type="button" hx-post="{{ game.action_path("system/profiles") }}">{{ ui::icon("plus-circle") }}Save as profile</button>
+      <span class="spacer"></span>
+      {% if let Some(profile) = self.picked() %}
+      <button class="btn" type="button" hx-delete="{{ game.action_path("system/profiles") }}/{{ profile.id }}" hx-confirm="Delete the profile {{ profile.system.name }}? Games keep their specs." aria-label="Delete profile" title="Delete profile">{{ ui::icon("trash") }}</button>
+      {% endif %}
+    </div>
+  </form>
+</section>

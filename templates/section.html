@@ -1,0 +1,13 @@
+{% import "ui.html" as ui %}
+<section class="window" {{ ui::panel(section.as_str()) }}>
+  {{ ui::view_strip(section.icon(), section.title(), game.section_path(*section)) }}
+  {% if game.text(*section).is_empty() %}
+  <p class="empty">{{ section.empty() }}</p>
+  {% else %}
+  <div class="prose">
+    {% for paragraph in game.paragraphs(*section) %}
+    <p>{{ paragraph }}</p>
+    {% endfor %}
+  </div>
+  {% endif %}
+</section>

@@ -1,0 +1,110 @@
+{% macro icon(name) %}<svg class="icon" aria-hidden="true"><use href="/static/icons.svg#{{ name }}"/></svg>{% endmacro %}
+
+{% macro dialog_button(url, glyph, label) %}
+<button class="btn" type="button" hx-get="{{ url }}" hx-target="#dialog-slot" hx-select="unset" hx-swap="innerHTML" aria-label="{{ label }}" title="{{ label }}">{{ icon(glyph) }}</button>
+{% endmacro %}
+
+{% macro edit_button(game) %}{{ dialog_button(game.action_path("edit"), "pencil-simple", "Edit") }}{% endmacro %}
+
+{% macro action_button(url, glyph, label, on) %}
+<button class="btn{% if on %} on{% endif %}" type="button" hx-post="{{ url }}" hx-swap="outerHTML transition:true" aria-label="{{ label }}" title="{{ label }}">{{ icon(glyph) }}</button>
+{% endmacro %}
+
+{% macro fav_button(game) %}
+{% if game.fav %}
+{{ action_button(game.action_path("fav"), "heart", "Remove from favs", true) }}
+{% else %}
+{{ action_button(game.action_path("fav"), "heart", "Add to favs", false) }}
+{% endif %}
+{% endmacro %}
+
+{% macro progress_button(game) %}
+{% match game.status %}
+{% when Status::Reviewed %}
+{{ fav_button(game) }}
+{% when Status::Playing %}
+{{ dialog_button(game.action_path("edit?status=reviewed"), "check-circle", "Finished") }}
+{% when Status::Wanted %}
+{{ action_button(game.action_path("start"), "play", "Start playing", false) }}
+{% endmatch %}
+{% endmacro %}
+
+{% macro upload_button(url, label, glyph, multiple) %}
+<label class="btn" title="{{ label }}">{{ icon(glyph) }}
+  <input class="unseen" type="file" name="files" accept="image/*"{% if multiple %} multiple{% endif %} aria-label="{{ label }}" hx-post="{{ url }}" hx-trigger="change" hx-encoding="multipart/form-data">
+</label>
+{% endmacro %}
+
+{% macro cover(game) %}
+{% if let Some(file) = game.cover %}
+<img class="cover" style="view-transition-name: cover-{{ game.id }}" src="/media/{{ file }}" alt="">
+{% else %}
+<div class="cover blank" style="view-transition-name: cover-{{ game.id }}">{{ icon("game-controller") }}</div>
+{% endif %}
+{% endmacro %}
+
+{% macro panel(name) %}data-panel="{{ name }}" hx-target="this" hx-select="unset" hx-swap="outerHTML"{% endmacro %}
+
+{% macro view_strip(glyph, title, url) %}
+<div class="strip">
+  {{ icon(glyph) }}
+  <h2>{{ title }}</h2>
+  <button class="btn" type="button" hx-get="{{ url }}/edit" aria-label="Edit {{ title }}" title="Edit">{{ icon("pencil-simple") }}</button>
+</div>
+{% endmacro %}
+
+{% macro edit_strip(glyph, title, url) %}
+<div class="strip">
+  {{ icon(glyph) }}
+  <h2>{{ title }}</h2>
+  <button class="btn" type="button" hx-get="{{ url }}" aria-label="Discard changes" title="Discard changes">{{ icon("x-circle") }}</button>
+  <button class="btn on" aria-label="Save" title="Save">{{ icon("check-circle") }}</button>
+</div>
+{% endmacro %}
+
+{% macro score_badge(score, glyph) %}
+{% if let Some(score) = score %}
+<span class="score" role="img" aria-label="{{ score }} out of {{ Score::MAX }}">{{ icon(glyph) }}{{ score }}</span>
+{% else %}
+<span class="score unrated">Not rated</span>
+{% endif %}
+{% endmacro %}
+
+{% macro score_picker(picked) %}
+<div class="rate" role="radiogroup" aria-label="Score">
+  {% for option in Score::all() %}
+  <label class="btn"><input class="unseen" type="radio" name="score" value="{{ option }}"{% if option.is_picked(picked) %} checked{% endif %}>{{ option }}</label>
+  {% endfor %}
+</div>
+{% endmacro %}
+
+{% macro score_row(game) %}
+<div class="score-row">
+  {{ score_badge(game.score, "star") }}
+  {% if let Some(hours) = game.hours %}<span class="meta">{{ hours }} h</span>{% endif %}
+</div>
+{% endmacro %}
+
+{% macro dates(game) %}
+{% if let Some(dates) = game.dates() %}<p class="meta">{{ dates }}</p>{% endif %}
+{% endmacro %}
+
+{% macro date_field(label, name, day) %}
+<label>{{ label }}
+  <span class="date">
+    <input class="field" name="{{ name }}" placeholder="dd-mm-yyyy" title="dd-mm-yyyy" pattern="\d{1,2}[\-\/.]\d{1,2}[\-\/.]\d{4}" autocomplete="off" value="{% if let Some(day) = day %}{{ day }}{% endif %}">
+    <button class="btn" type="button" data-calendar aria-label="Open calendar">{{ icon("calendar-blank") }}</button>
+    <input class="unseen" type="date" tabindex="-1" aria-hidden="true">
+  </span>
+</label>
+{% endmacro %}
+
+{% macro game_link(game) %}<a class="open" href="{{ game.path() }}">{{ game.name }}</a>{% endmacro %}
+
+{% macro list_tools(list, sort) %}
+<select class="field" id="sort" name="sort" aria-label="Sort by" hx-get="{{ list.path() }}" hx-trigger="change" hx-push-url="true">
+  {% for option in Sort::ALL %}
+  <option value="{{ option.as_str() }}"{% if option.as_str() == sort.as_str() %} selected{% endif %}>{{ option.label() }}</option>
+  {% endfor %}
+</select>
+{% endmacro %}

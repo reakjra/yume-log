@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% import "ui.html" as ui %}
+{% block title %}{{ game.name }}{% endblock %}
+{% block head %}
+<h1>{{ game.name }}</h1>
+{% endblock %}
+{% block content %}
+<div class="game">
+  <aside class="column">
+    <section class="window sheet">
+      <div class="strip">
+        {{ ui::icon("game-controller") }}
+        <h2>Details</h2>
+        {{ ui::progress_button(game) }}
+        {{ ui::upload_button(game.action_path("cover"), "Change cover", "image", false) }}
+        {{ ui::edit_button(game) }}
+      </div>
+      {{ ui::cover(game) }}
+      <div class="about">
+        {% if game.is_reviewed() %}
+        {{ ui::score_row(game) }}
+        {% else %}
+        <p>{{ game.status.label() }}</p>
+        {% endif %}
+        {{ ui::dates(game) }}
+        <p>{{ game.summary }}</p>
+      </div>
+    </section>
+    {% if game.is_played() %}
+    {% include "system.html" %}
+    {% include "performance.html" %}
+    {% endif %}
+  </aside>
+  <div class="column">
+    {% if game.is_reviewed() %}
+    {% let section = Section::Review %}
+    {% include "section.html" %}
+    {% endif %}
+    {% include "screenshots.html" %}
+    {% let section = Section::Notes %}
+    {% include "section.html" %}
+  </div>
+</div>
+{% endblock %}

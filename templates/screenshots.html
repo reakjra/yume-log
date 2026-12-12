@@ -1,0 +1,17 @@
+{% import "ui.html" as ui %}
+<section class="window" {{ ui::panel("screenshots") }}>
+  <div class="strip">
+    {{ ui::icon("images") }}
+    <h2>Screenshots</h2>
+    {{ ui::upload_button(game.action_path("screenshots"), "Add screenshots", "plus-circle", true) }}
+  </div>
+  {% if screenshots.is_empty() %}
+  <p class="empty">No screenshots yet.</p>
+  {% else %}
+  <div class="shots">
+    {% for screenshot in screenshots %}
+    <a class="shot" href="/media/{{ screenshot.file }}" data-shot="/screenshots/{{ screenshot.id }}" data-description="{{ screenshot.description }}" hx-boost="false" aria-label="Open screenshot"><img src="/media/{{ screenshot.file }}" alt="{{ screenshot.description }}" loading="lazy"></a>
+    {% endfor %}
+  </div>
+  {% endif %}
+</section>

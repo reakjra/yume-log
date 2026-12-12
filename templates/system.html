@@ -1,0 +1,16 @@
+{% import "ui.html" as ui %}
+<section class="window setup" {{ ui::panel("system") }}>
+  {{ ui::view_strip("desktop-tower", "System", game.action_path("system")) }}
+  {% if game.system_name.is_empty() && game.system_specs.is_empty() %}
+  <p class="empty">No system yet.</p>
+  {% else %}
+  <div class="about">
+    {% if !game.system_name.is_empty() %}<p class="name">{{ game.system_name }}</p>{% endif %}
+    <ul class="specs">
+      {% for spec in game.specs() %}
+      <li title="{{ spec.label }}">{{ ui::icon(spec.icon()) }}<span>{{ spec.value }}</span></li>
+      {% endfor %}
+    </ul>
+  </div>
+  {% endif %}
+</section>

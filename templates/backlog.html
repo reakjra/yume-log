@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% import "ui.html" as ui %}
+{% block heading %}{{ self.heading() }}{% endblock %}
+{% block content %}
+<div class="backlog">
+  {% for (status, games) in shelves %}
+  <section class="window">
+    <div class="strip">{{ ui::icon(status.icon()) }}<h2>{{ status.label() }}</h2></div>
+    {% if games.is_empty() %}
+    <p class="empty">Nothing here right now.</p>
+    {% else %}
+    <ul>
+      {% for game in games %}
+      <li class="card" data-name="{{ game.name }}">
+        {{ ui::cover(game) }}
+        <div>
+          <p class="name">{{ ui::game_link(game) }}</p>
+          {{ ui::dates(game) }}
+          <p class="meta">{{ game.summary }}</p>
+        </div>
+        <div class="row-actions">
+          {{ ui::progress_button(game) }}
+          {{ ui::edit_button(game) }}
+        </div>
+      </li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+  </section>
+  {% endfor %}
+</div>
+{% endblock %}

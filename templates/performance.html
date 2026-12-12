@@ -1,0 +1,12 @@
+{% import "ui.html" as ui %}
+<section class="window setup" {{ ui::panel("performance") }}>
+  {{ ui::view_strip("gauge", "Performance", game.action_path("performance")) }}
+  {% if game.performance.is_none() && game.performance_note.is_empty() %}
+  <p class="empty">Not rated yet.</p>
+  {% else %}
+  <div class="about">
+    {{ ui::score_badge(game.performance, "gauge") }}
+    <p class="note">{{ game.performance_note }}</p>
+  </div>
+  {% endif %}
+</section>

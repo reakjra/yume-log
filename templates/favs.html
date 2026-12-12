@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% import "ui.html" as ui %}
+{% block heading %}{{ list.heading(games.len()) }}{% endblock %}
+{% block tools %}{{ ui::list_tools(list, sort) }}{% endblock %}
+{% block content %}
+{% if games.is_empty() %}
+<p class="empty">No favs yet. Tap the heart on a review to add one.</p>
+{% else %}
+<div class="favs">
+  {% for game in games %}
+  <article class="window card" data-name="{{ game.name }}">
+    <div class="strip">
+      <h2>{{ ui::game_link(game) }}</h2>
+      {{ ui::fav_button(game) }}
+    </div>
+    {{ ui::cover(game) }}
+    <div class="foot">
+      {{ ui::score_row(game) }}
+    </div>
+  </article>
+  {% endfor %}
+</div>
+{% endif %}
+{% endblock %}
